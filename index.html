@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Regal-Konfigurator für SAMLA Boxen</title>
+<meta name="claude:search" content="Interaktiver Konfigurator für selbst gebaute Regale aus Konstruktionsholz, passend für IKEA SAMLA Boxen. Boxgröße, Anzahl, Breite, Höhe und Kantholz-Querschnitt wählen, das Regal in 3D drehen und Zuschnittliste, Sägeplan, Schrauben, Kosten und Bauanleitung ablesen. Blaue 3D-Ansicht mit Holzregal. Auch: Regalplaner, Kellerregal, Kantholz-Rechner.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1a3a);--ink:light-dark(#14224a,#eef2ff);--mut:light-dark(#4d5a7d,#b3bfe0);--line:light-dark(#d3daec,#2c3d6e);--stage:light-dark(#2b5cc4,#17357c);--soft:light-dark(#eaf0fd,#15264f);--wood:#f2bd62;--act:light-dark(#1f4cae,#f2bd62);--acti:light-dark(#fff,#14224a);--bad:light-dark(#b3261e,#ff9d92);--ok:light-dark(#1f4cae,#9dbcff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,"Segoe UI",sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(26px,3vw,36px)}h2{font-size:30px;margin-bottom:16px}h3{font-size:20px;margin-bottom:10px}
+p{margin:0}
+#app{display:grid;grid-template-columns:minmax(0,1fr) 400px}
+#stage{position:sticky;top:0;height:100vh;background:var(--stage);color:#fff;overflow:hidden}
+#stage header{position:absolute;inset:20px 24px auto;pointer-events:none;z-index:1}
+#stage header p{font-size:17px;margin-top:6px}
+#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.dim{position:absolute;left:0;top:0;background:#fff;color:#14224a;font-weight:600;font-size:15px;padding:1px 8px;border-radius:3px;pointer-events:none;white-space:nowrap}
+#views{position:absolute;left:24px;right:24px;bottom:18px;display:flex;flex-wrap:wrap;gap:8px}
+#views button{background:#fff;color:#14224a;border:0}
+#views button[aria-pressed=true]{background:var(--wood)}
+form{padding:20px 24px 32px}
+fieldset{border:0;padding:0 0 20px;margin:0 0 20px;border-bottom:1px solid var(--line)}
+fieldset:last-of-type{border:0;margin:0}
+legend{font:700 21px "Barlow Semi Condensed",Barlow,sans-serif;padding:0 0 10px}
+button,input,select{font:500 16px Barlow,"Segoe UI",sans-serif;color:inherit}
+button{min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--wood);outline-offset:2px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{text-align:left;line-height:1.25}.opts small{display:block;font-size:14px;font-weight:400}
+#form [aria-pressed=true]{background:var(--act);color:var(--acti);border-color:var(--act)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-top:10px}
+.row>label,.row>span:first-child{flex:1}
+.num{display:flex;align-items:center;gap:6px}
+input[type=number]{width:92px;height:44px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+select{height:44px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.unit{width:30px;color:var(--mut)}
+.step{display:flex;align-items:center}.step button{width:44px;padding:0;font-size:22px}.step output{width:48px;text-align:center;font-weight:600;font-size:20px}
+input[type=range]{width:100%;height:28px;accent-color:var(--act);margin:0}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--act)}
+.hint{font-size:14px;color:var(--mut);margin-top:6px}
+.seg{display:flex}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}
+.tools{display:flex;gap:8px;margin-bottom:16px}
+#msg:not(:empty){border:2px solid var(--bad);color:var(--bad);border-radius:6px;padding:10px 12px;margin-bottom:16px;font-weight:500}
+.band{padding:clamp(28px,4vw,56px) max(24px,calc((100vw - 1240px)/2))}
+#facts{background:var(--soft);display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px}
+#facts b{display:block;font:700 34px/1.1 "Barlow Semi Condensed",Barlow,sans-serif}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 56px}
+table{width:100%;border-collapse:collapse}th,td{text-align:right;padding:9px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left;padding-left:0}th{font-weight:600;font-size:15px}
+.bar{display:flex;height:38px;background:var(--soft);border:1px solid var(--line);border-radius:3px;overflow:hidden;margin:4px 0 14px}
+.bar i{font-style:normal;background:var(--wood);color:#3a2705;border-right:3px solid var(--bg);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;overflow:hidden}
+.meter{height:16px;background:var(--soft);border:1px solid var(--line);border-radius:3px;margin:8px 0 6px;overflow:hidden}.meter i{display:block;height:100%;background:var(--ok)}
+.meter.bad i{background:var(--bad)}
+ol,ul{margin:0;padding-left:22px}li{margin-bottom:8px;max-width:68ch}
+a{color:inherit}
+@media(max-width:899px){#app{display:block}#stage{height:46vh;min-height:300px;z-index:2}#stage header{inset:12px 16px auto}#stage header p{font-size:15px;margin-top:2px}h1{font-size:23px}#views{left:16px;right:16px;bottom:10px;gap:6px}#views button{padding:4px 10px;font-size:15px}form{padding:20px 16px}.band{padding-inline:16px}.two{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<div id="app">
+<section id="stage" aria-label="3D-Ansicht">
+<header><h1>Regal-Konfigurator</h1><p id="sum"></p></header>
+<canvas id="gl" role="img" aria-label="3D-Modell des Regals, mit Ziehen drehbar"></canvas>
+<div class="dim" id="dW"></div><div class="dim" id="dH"></div><div class="dim" id="dD"></div>
+<div id="views"><button type="button" data-v="p">Schräg</button><button type="button" data-v="f">Vorne</button><button type="button" data-v="s">Seite</button><button type="button" id="showBox" aria-pressed="true">Boxen</button></div>
+</section>
+<form id="form">
+<div class="tools"><button type="button" id="undo">Rückgängig</button><button type="button" id="reset">Zurücksetzen</button></div>
+<div id="msg" role="status"></div>
+<fieldset><legend>SAMLA Box</legend><div class="opts" id="fams"></div>
+<div class="row"><label for="turn">Lange Seite nach vorne</label><input type="checkbox" id="turn"></div></fieldset>
+<fieldset><legend>Anzahl Boxen</legend>
+<div class="row" style="margin-top:0"><span>Nebeneinander</span><div class="step" id="s-cols"></div></div>
+<div class="row"><span>Ebenen übereinander</span><div class="step" id="s-rows"></div></div>
+<div class="row"><span>Boxen zwischen zwei Stützen</span><div class="step" id="s-per"></div></div>
+<div id="levels"></div></fieldset>
+<fieldset><legend>Regalmaße</legend>
+<div class="row" style="margin-top:0"><label for="W">Breite</label><div class="num"><input type="number" id="W" step="0.5"><span class="unit">cm</span></div></div>
+<input type="range" id="Wr" min="30" max="500" step="1" aria-label="Breite">
+<p class="hint" id="Wh"></p>
+<div class="row"><label for="H">Höhe</label><div class="num"><input type="number" id="H" step="0.5"><span class="unit">cm</span></div></div>
+<input type="range" id="Hr" min="35" max="300" step="1" aria-label="Höhe">
+<p class="hint" id="Hh"></p></fieldset>
+<fieldset><legend>Kantholz</legend><div class="opts" id="woods"></div>
+<div class="row"><label for="b">Schmale Seite</label><div class="num"><input type="number" id="b" min="24" max="120"><span class="unit">mm</span></div></div>
+<div class="row"><label for="h">Breite Seite</label><div class="num"><input type="number" id="h" min="38" max="140"><span class="unit">mm</span></div></div>
+<div class="row"><label for="stock">Länge im Handel</label><div class="num"><input type="number" id="stock" min="100" max="1300" step="10"><span class="unit">cm</span></div></div>
+<div class="row"><label for="price">Preis pro Meter</label><div class="num"><input type="number" id="price" min="0" max="99" step="0.01"><span class="unit">€</span></div></div>
+<p class="hint">2,03 € gilt für die Latte 48 × 48 mm bei Bauhaus Österreich (Dezember 2026). Für anderes Holz trag deinen Preis ein.</p></fieldset>
+<fieldset><legend>Feinheiten</legend>
+<div class="row" style="margin-top:0"><label for="kg">Gewicht je Box</label><div class="num"><input type="number" id="kg" min="1" max="100"><span class="unit">kg</span></div></div>
+<div class="row"><label for="gap">Luft seitlich, mindestens</label><div class="num"><input type="number" id="gap" min="3" max="100"><span class="unit">mm</span></div></div>
+<div class="row"><label for="air">Luft über der Box, mindestens</label><div class="num"><input type="number" id="air" min="10" max="300"><span class="unit">mm</span></div></div>
+<div class="row"><label for="foot">Abstand zum Boden</label><div class="num"><input type="number" id="foot" min="0" max="500"><span class="unit">mm</span></div></div>
+<div class="row"><label for="brace">Kreuz aus Lochband hinten</label><input type="checkbox" id="brace"></div></fieldset>
+</form></div>
+<section class="band" id="facts"></section>
+<section class="band two"><div><h2>Zuschnitt</h2><div id="cuts"></div><p style="margin-top:16px"><button type="button" id="copy">Einkaufs- und Zuschnittliste kopieren</button></p></div>
+<div><h2>Sägeplan</h2><div id="plan"></div></div>
+<div><h2>Tragfähigkeit</h2><div id="load"></div></div><div><h2>Kleinteile</h2><ul id="small"></ul></div></section>
+<section class="band" style="background:var(--soft)"><h2>So baust du es</h2><ol id="steps"></ol>
+<p class="hint" style="max-width:75ch;margin-top:20px">Boxmaße sind gerundete Außenmaße mit Deckel laut IKEA-Produktseiten; je nach Land weichen sie um etwa 1 cm ab. Miss deine Boxen vor dem Sägen nach. Die Tragfähigkeit ist eine Überschlagsrechnung und ersetzt keine Statik.</p></section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>{
+const $=i=>document.getElementById(i),nf=(n,d=1)=>n.toLocaleString('de-DE',{maximumFractionDigits:d}),cm=n=>nf(n/10),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+// Maße in mm, mit Deckel: s = kurze Seite, l = lange Seite, v = Varianten [Liter, Höhe]
+const FAM=[{s:200,l:280,v:[[5,140]]},{s:280,l:390,v:[[11,140],[22,280]]},{s:390,l:570,v:[[45,280],[65,420]]},{s:570,l:790,v:[[55,180],[130,430]]}];
+const WOOD=[[48,48,3000,2.03],[40,60],[60,60],[40,80],[60,80]];
+const DEF={fam:2,turn:false,cols:4,levels:[0,0,0],per:2,wFix:false,hFix:false,W:0,H:0,b:48,h:48,stock:3000,price:2.03,kg:20,gap:12,air:30,foot:30,brace:true};
+const LIM={b:[24,120],h:[38,140],stock:[1000,13000],price:[0,99],kg:[1,100],gap:[3,100],air:[10,300],foot:[0,500]};
+const MAXC=12,MAXR=10;
+function clean(o){const s={...DEF,...(o&&typeof o=='object'?o:{})};
+ for(const k in LIM){s[k]=+s[k];s[k]=Number.isFinite(s[k])?clamp(s[k],...LIM[k]):DEF[k]}
+ s.fam=FAM[s.fam]?+s.fam:2;s.cols=clamp(Math.round(+s.cols)||1,1,MAXC);s.per=clamp(Math.round(+s.per)||1,1,4);
+ for(const k of['turn','wFix','hFix','brace'])s[k]=!!s[k];
+ s.W=+s.W||0;s.H=+s.H||0;
+ s.levels=(Array.isArray(s.levels)&&s.levels.length?s.levels:[0]).slice(0,MAXR).map(x=>FAM[s.fam].v[x]?+x:0);return s}
+const split=(c,per)=>{const n=Math.ceil(c/per);return Array.from({length:n},(_,i)=>Math.floor(c/n)+(i<c%n?1:0))};
+function calc(o){const s=clean(o),f=FAM[s.fam],{b,h}=s,bw=s.turn?f.l:f.s,bd=s.turn?f.s:f.l,warn=[];
+ const minW=c=>{const y=split(c,s.per);return (y.length+1)*b+c*bw+(c+y.length)*s.gap};
+ if(s.wFix){s.W=clamp(s.W,minW(1),6000);s.cols=1;while(s.cols<MAXC&&minW(s.cols+1)<=s.W)s.cols++}else s.W=minW(s.cols);
+ const pitch=l=>h+f.v[l][1]+s.air,base=s.foot+2*h;
+ if(s.hFix){s.H=clamp(s.H,base+pitch(s.levels[0]),3500);let sum=base,k=[];
+  for(const l of s.levels){if(sum+pitch(l)>s.H)break;k.push(l);sum+=pitch(l)}
+  const fill=k[k.length-1];while(k.length<MAXR&&sum+pitch(fill)<=s.H){k.push(fill);sum+=pitch(fill)}s.levels=k}
+ else s.H=base+s.levels.reduce((a,l)=>a+pitch(l),0);
+ const bays=split(s.cols,s.per),np=bays.length+1,nl=s.levels.length;
+ const gap=(s.W-np*b-s.cols*bw)/(s.cols+bays.length);
+ const air=(s.H-base-s.levels.reduce((a,l)=>a+h+f.v[l][1],0))/nl;
+ const D=Math.max(bd,2*(h+b)+10);
+ const posts=[0];let x=0;for(const n of bays){x+=b+n*bw+(n+1)*gap;posts.push(x)}
+ const ys=[];let y=s.foot+h;for(const l of s.levels){ys.push(y);y+=h+f.v[l][1]+air}ys.push(s.H-h);
+ // Tragbalken: am Stück oder auf Stützenmitte gestoßen
+ let segs=[],a=0,from=0,tooLong=false;
+ while(from<np-1){const st=from?posts[from]+b/2:0;let to=from+1;const end=i=>i==np-1?s.W:posts[i]+b/2;
+  while(to<np-1&&end(to+1)-st<=s.stock)to++;if(end(to)-st>s.stock)tooLong=true;segs.push([st,end(to)]);from=to}
+ const parts=[{n:'Stütze',q:2*np,L:s.H},...(()=>{const m=new Map;for(const g of segs){const L=Math.round((g[1]-g[0])*10)/10;m.set(L,(m.get(L)||0)+2*(nl+1))}return[...m].map(([L,q])=>({n:'Tragbalken',q,L}))})(),{n:'Querholz',q:np*(nl+1),L:D-2*h}];
+ if(s.H>s.stock)tooLong=true;
+ if(tooLong)warn.push(`Mindestens ein Teil ist länger als die gekaufte Stange (${cm(s.stock)} cm). Wähle längere Stangen, ein kleineres Regal oder weniger Boxen zwischen den Stützen.`);
+ // Sägeplan: größte Teile zuerst, 4 mm Sägeblatt
+ const bars=[];if(!tooLong)for(const p of parts.flatMap(p=>Array(p.q).fill(p)).sort((a,b)=>b.L-a.L)){
+  let t=bars.find(r=>r.used+4+p.L<=s.stock);if(t){t.used+=4+p.L;t.p.push(p)}else bars.push({used:p.L,p:[p]})}
+ // Einfeldträger, zwei Balken je Ebene, C16, inkl. Kriechen
+ const span=Math.max(...bays.map(n=>n*bw+(n+1)*gap))+b,q=Math.max(...bays)*s.kg*9.81/2/span;
+ const sag=5*q*span**4/(384*8000*b*h**3/12)*1.6,stress=1.5*q*span**2/8/(b*h**2/6);
+ const util=Math.max(sag/(span/300),stress/7.4);
+ if(util>1)warn.push('Die Tragbalken sind für das Gewicht zu schwach. Wähle ein höheres Kantholz oder weniger Boxen zwischen zwei Stützen.');
+ return{s,f,bw,bd,D,bays,np,nl,gap,air,posts,ys,segs,parts,bars,tooLong,span,sag,util,warn,m:parts.reduce((a,p)=>a+p.q*p.L,0)/1000,lit:s.levels.reduce((a,l)=>a+f.v[l][0],0)*s.cols}}
+
+let S=clean(DEF),R,hist=[],showBoxes=true;
+const KEY='samla-regal-v2';
+function set(patch){const old=JSON.stringify(S);const n=calc({...S,...patch});if(JSON.stringify(n.s)!=old){hist.push(old);if(hist.length>60)hist.shift()}S=n.s;R=n;save();render()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+
+// Bedienung
+$('fams').innerHTML=FAM.map((f,i)=>`<button type="button" data-i="${i}">${f.v.map(v=>v[0]).join(' / ')} Liter<small>${f.l/10} × ${f.s/10} cm</small></button>`).join('');
+$('woods').innerHTML=WOOD.map((w,i)=>`<button type="button" data-i="${i}">${w[0]} × ${w[1]} mm${w[2]?"<small>Bauhaus, 3 m, 6,10 €</small>":""}</button>`).join('');
+for(const[k,l]of[['cols','Boxen nebeneinander'],['rows','Ebenen'],['per','Boxen je Feld']])$('s-'+k).innerHTML=`<button type="button" aria-label="${l} verringern" data-d="-1">−</button><output></output><button type="button" aria-label="${l} erhöhen" data-d="1">+</button>`;
+$('fams').onclick=e=>{const t=e.target.closest('button');if(t)set({fam:+t.dataset.i})};
+$('woods').onclick=e=>{const t=e.target.closest('button');if(t){const w=WOOD[t.dataset.i];set({b:w[0],h:w[1],...(w[2]?{stock:w[2],price:w[3]}:{})})}};
+const stepper=(k,fn)=>$('s-'+k).onclick=e=>{const t=e.target.closest('button');if(t)fn(+t.dataset.d)};
+stepper('cols',d=>set({cols:S.cols+d,wFix:false}));
+stepper('per',d=>set({per:S.per+d}));
+stepper('rows',d=>set({levels:d>0?[...S.levels,S.levels[S.levels.length-1]]:S.levels.slice(0,-1),hFix:false}));
+$('levels').onclick=e=>{const t=e.target.closest('button');if(!t)return;const l=[...S.levels];l[t.dataset.l]=+t.dataset.x;const id=t.id;set({levels:l});$(id)?.focus()};
+for(const k of['turn','brace'])$(k).onchange=e=>set({[k]:e.target.checked});
+for(const k of['b','h','price','kg','gap','air','foot'])$(k).onchange=e=>set({[k]:e.target.value===''?S[k]:+e.target.value});
+$('stock').onchange=e=>set({stock:(+e.target.value||S.stock/10)*10});
+for(const k of['W','H']){const f=e=>{const v=+e.target.value;if(v>0)set({[k]:v*10,[k=='W'?'wFix':'hFix']:true});else render()};$(k).onchange=f;$(k+'r').oninput=f}
+$('form').onsubmit=e=>e.preventDefault();
+$('undo').onclick=()=>{if(hist.length){R=calc(JSON.parse(hist.pop()));S=R.s;save();render()}};
+$('reset').onclick=()=>set(clean(DEF));
+
+const pick=(min,max)=>[60,70,80,90,100,120,140,160,180,200,220].filter(x=>x>=min&&x<=max)[0]||[60,70,80,90,100,120,140,160,180,200,220].filter(x=>x<=max).pop();
+function render(){const s=S,r=R,f=r.f,n=s.cols*r.nl;
+ $('sum').textContent=`${n} ${n==1?'Box':'Boxen'} in Kantholz ${nf(s.b)} × ${nf(s.h)} mm`;
+ $('undo').disabled=!hist.length;$('msg').textContent=r.warn.join(' ');
+ [...$('fams').children].forEach((c,i)=>c.setAttribute('aria-pressed',i==s.fam));
+ [...$('woods').children].forEach((c,i)=>c.setAttribute('aria-pressed',WOOD[i][0]==s.b&&WOOD[i][1]==s.h));
+ for(const[k,v,m]of[['cols',s.cols,MAXC],['rows',r.nl,MAXR],['per',s.per,4]]){const e=$('s-'+k);e.children[1].textContent=v;e.children[0].disabled=v<=1;e.children[2].disabled=v>=m}
+ $('levels').innerHTML=f.v.length<2?'':s.levels.map((l,i)=>`<div class="row"><span>Ebene ${i+1}${i?'':' (unten)'}</span><div class="seg">${f.v.map((v,x)=>`<button type="button" id="lv${i}-${x}" data-l="${i}" data-x="${x}" aria-pressed="${x==l}">${v[0]} l</button>`).join('')}</div></div>`).reverse().join('');
+ $('W').value=+(s.W/10).toFixed(1);$('H').value=+(s.H/10).toFixed(1);$('Wr').value=s.W/10;$('Hr').value=s.H/10;
+ $('Wh').textContent=s.wFix?`Breite fest: ${s.cols} nebeneinander, je ${cm(r.gap)} cm Luft.`:'Folgt der Boxenzahl. Änderst du die Breite, passt sich die Boxenzahl an.';
+ $('Hh').textContent=s.hFix?`Höhe fest: ${r.nl} Ebenen, je ${cm(r.air)} cm Luft über den Boxen.`:'Folgt den Ebenen. Änderst du die Höhe, passt sich die Ebenenzahl an.';
+ for(const k of['b','h','price','kg','gap','air','foot'])$(k).value=s[k];$('stock').value=s.stock/10;$('turn').checked=s.turn;$('brace').checked=s.brace;
+ const cost=r.bars.length*s.stock/1000*s.price;
+ $('facts').innerHTML=[[`${cm(s.W)} × ${cm(s.H)}`,'cm breit × hoch'],[cm(r.D)+' cm','tief'],[nf(r.lit,0)+' l',`Stauraum in ${n} Boxen`],[r.tooLong?'–':r.bars.length+' × '+nf(s.stock/1000,2)+' m','Kanthölzer kaufen'],[r.tooLong?'–':nf(cost,0)+' €','Holz, bei deinem Meterpreis']].map(x=>`<div><b>${x[0]}</b>${x[1]}</div>`).join('');
+ $('cuts').innerHTML=`<table><thead><tr><th>Teil</th><th>Stück</th><th>Länge</th></tr></thead><tbody>${r.parts.map(p=>`<tr><td>${p.n}</td><td>${p.q}</td><td>${cm(p.L)} cm</td></tr>`).join('')}</tbody></table><p class="hint">Alles aus ${nf(s.b)} × ${nf(s.h)} mm, zusammen ${nf(r.m)} m.</p>`;
+ const g=new Map;for(const t of r.bars){const k=t.p.map(p=>p.L).join();g.has(k)?g.get(k).c++:g.set(k,{...t,c:1})}
+ const waste=r.bars.length?1-r.m*1000/(r.bars.length*s.stock):0;
+ $('plan').innerHTML=r.tooLong?'<p>Kein Sägeplan möglich, solange ein Teil länger als die Stange ist.</p>':[...g.values()].map(t=>`<div>${t.c} × Stange, Rest ${cm(s.stock-t.used)} cm</div><div class="bar">${t.p.map(p=>`<i style="width:${p.L/s.stock*100}%" title="${p.n} ${cm(p.L)} cm">${p.L/s.stock>.12?cm(p.L):''}</i>`).join('')}</div>`).join('')+`<p class="hint">Längen in cm, 4 mm Sägeschnitt eingerechnet. Verschnitt ${nf(waste*100,0)} %.</p>`;
+ const u=r.util;$('load').innerHTML=`<p><b>${u>1?'Zu schwach':u>.7?'Knapp ausreichend':'Trägt gut'}</b> bei ${nf(s.kg)} kg je Box</p><div class="meter ${u>1?'bad':''}"><i style="width:${Math.min(100,u*100)}%"></i></div><p>${nf(u*100,0)} % ausgelastet. Die Balken biegen sich auf Dauer etwa ${nf(r.sag)} mm durch, bei ${cm(r.span)} cm Spannweite.</p><p class="hint">Vorsichtig gerechnet wie für Nadelholz C16, weil Latten oft keine Festigkeitsklasse haben. Zulässig ist 1/300 der Spannweite. Wie viel die Box selbst trägt, prüfe bei IKEA.</p>`;
+ const js=(2*(r.nl+1)*(r.np+r.segs.length-1))*2,qs=r.np*(r.nl+1)*4;
+ const l1=pick(s.b+40,s.b+s.h-8),l2=pick(s.h+50,s.h+r.D-2*s.h);
+ r.small=[`${js} Holzschrauben 6 × ${l1} mm: Tragbalken an Stützen, 2 je Kreuzung`,`${qs} Holzschrauben 6 × ${l2} mm: Stützen an Querhölzer, 2 je Ende`,...(s.brace?[`${nf(Math.ceil(2*Math.hypot(s.W,s.H)/1000*10)/10)} m Lochband und ${4*2+2*Math.max(0,r.np-2)} Schrauben 5 × 40 mm für das Kreuz hinten`]:[]),'2 Winkel mit Dübeln zur Wandbefestigung'];
+ $('small').innerHTML=r.small.map(x=>`<li>${x}</li>`).join('');
+ $('steps').innerHTML=[`Alle Teile nach Liste zuschneiden und die Schraublöcher vorbohren.`,
+ `${r.np} Leitern bauen: je 2 Stützen flach hinlegen, die breite Seite in die Tiefe. ${r.nl+1} Querhölzer dazwischensetzen und von außen durch die Stützen verschrauben. Oberkanten vom Boden aus: ${r.ys.map(cm).join(' / ')} cm.`,
+ `Leitern aufstellen, lichter Abstand ${[...new Set(r.bays.map(n=>cm(n*r.bw+(n+1)*r.gap)))].join(' bzw. ')} cm. Tragbalken hochkant auf die Querhölzer legen, je einen innen an die vorderen und hinteren Stützen.`,
+ `Tragbalken von innen in jede Stütze schrauben.${r.segs.length>1?' Gestoßen wird mittig auf der Stütze. Dort sehr sorgfältig vorbohren und innen eine Holzlasche über den Stoß schrauben, oder gleich längere Stangen kaufen.':''}`,
+ `Rechten Winkel prüfen: Beide Diagonalen müssen gleich lang sein.${s.brace?' Dann das Lochband hinten über Kreuz spannen und an den Stützen verschrauben.':' Ohne Kreuz oder Rückwand kann das Regal seitlich wegkippen, also unbedingt anders aussteifen.'}`,
+ `Regal an der Wand befestigen${s.H/r.D>3?', denn es ist hoch und schmal und kann sonst kippen':''}. Die schwersten Boxen kommen nach unten.`].map(x=>`<li>${x}</li>`).join('');
+ draw()}
+$('copy').onclick=async()=>{const s=S,r=R,b=$('copy'),t=b.textContent;const txt=[`Regal ${cm(s.W)} × ${cm(s.H)} × ${cm(r.D)} cm (B × H × T)`,'','Boxen SAMLA:',...r.f.v.map((v,i)=>[v[0],s.levels.filter(l=>l==i).length*s.cols]).filter(x=>x[1]).map(x=>`${x[1]} × ${x[0]} l mit Deckel`),'',`Kantholz ${s.b} × ${s.h} mm: ${r.tooLong?'Stangenlänge reicht nicht':r.bars.length+' Stück à '+cm(s.stock)+' cm'}`,'Zuschnitt:',...r.parts.map(p=>`${p.q} × ${p.n} ${cm(p.L)} cm`),'','Kleinteile:',...r.small].join('\n');
+ try{await navigator.clipboard.writeText(txt);b.textContent='Kopiert'}catch{b.textContent='Kopieren nicht erlaubt'}setTimeout(()=>b.textContent=t,1800)};
+
+// 3D
+let T=null,az=-.55,el=.28,zoom=1;
+function init3d(){const c=$('gl'),rn=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true});rn.setPixelRatio(Math.min(2,devicePixelRatio));rn.shadowMap.enabled=true;rn.shadowMap.type=THREE.PCFSoftShadowMap;
+ const sc=new THREE.Scene,cam=new THREE.PerspectiveCamera(30,1,.05,80);
+ sc.add(new THREE.HemisphereLight(0xffffff,0x8fa4d8,.75));const sun=new THREE.DirectionalLight(0xfff1d8,.75);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0006;sun.shadow.normalBias=.004;sc.add(sun,sun.target);
+ const fl=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.ShadowMaterial({opacity:.22}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;sc.add(fl);
+ const g=new THREE.Group;sc.add(g);
+ const wood=[0xf0c585,0xe9b972,0xf4cd92,0xe5b26a].map(k=>new THREE.MeshLambertMaterial({color:k}));
+ const edge=new THREE.LineBasicMaterial({color:0x8a5a1e,transparent:true,opacity:.55});
+ T={rn,sc,cam,sun,g,wood,edge,fl,plastic:new THREE.MeshLambertMaterial({color:0xeaf3ff,transparent:true,opacity:.42,depthWrite:false}),rim:new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:.8}),
+ fill:[0xe4573d,0xffd24a,0x2f8f83,0xf4f0e6,0x23356b,0xf08a5d].map(k=>new THREE.MeshLambertMaterial({color:k})),metal:new THREE.MeshLambertMaterial({color:0xc4ccd8}),line:new THREE.LineBasicMaterial({color:0xffffff})}}
+function frustum(w,h,d,ix){const g=new THREE.BoxGeometry(w,h,d),p=g.attributes.position;for(let i=0;i<p.count;i++)if(p.getY(i)<0){p.setX(i,p.getX(i)*(1-ix/w));p.setZ(i,p.getZ(i)*(1-ix/d))}g.computeVertexNormals();return g}
+function draw(){if(!T)return;const{g}=T,r=R,s=S,M=1000;
+ g.traverse(o=>o.geometry&&o.geometry.dispose());g.clear();
+ let k=0;const ox=-s.W/2,oz=-r.D/2;
+ const beam=(x,y,z,w,h,d)=>{const geo=new THREE.BoxGeometry(w/M,h/M,d/M),m=new THREE.Mesh(geo,T.wood[k++*7%4]);m.position.set((ox+x+w/2)/M,(y+h/2)/M,(oz+z+d/2)/M);m.castShadow=m.receiveShadow=true;const e=new THREE.LineSegments(new THREE.EdgesGeometry(geo),T.edge);m.add(e);g.add(m)};
+ for(const x of r.posts){beam(x,0,0,s.b,s.H,s.h);beam(x,0,r.D-s.h,s.b,s.H,s.h);for(const y of r.ys)beam(x,y-s.h,s.h,s.b,s.h,r.D-2*s.h)}
+ for(const y of r.ys)for(const[a,b]of r.segs){beam(a,y,s.h,b-a,s.h,s.b);beam(a,y,r.D-s.h-s.b,b-a,s.h,s.b)}
+ if(showBoxes)s.levels.forEach((l,i)=>{const bh=r.f.v[l][1]-12,y=r.ys[i]+s.h;let c=0;r.bays.forEach((n,j)=>{for(let q=0;q<n;q++,c++){
+  const x=(ox+r.posts[j]+s.b+r.gap+q*(r.bw+r.gap)+r.bw/2)/M,add=(geo,mat,yy,sh)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,yy/M,0);m.castShadow=sh;g.add(m)};
+  const fh=bh*(.35+((c*37+i*53)%5)*.1);add(frustum((r.bw-45)/M,fh/M,(r.bd-45)/M,.045),T.fill[(c*5+i*7)%6],y+fh/2+4);
+  add(frustum((r.bw-14)/M,bh/M,(r.bd-14)/M,.06),T.plastic,y+bh/2,true);add(new THREE.BoxGeometry(r.bw/M,.014,r.bd/M),T.rim,y+bh+5)}})});
+ if(s.brace)for(const d of[1,-1]){const L=Math.hypot(s.W-s.b,s.H-s.h),m=new THREE.Mesh(new THREE.BoxGeometry(L/M,.02,.002),T.metal);m.position.set(0,s.H/2/M,-r.D/2/M-.002-(d>0?.002:0));m.rotation.z=d*Math.atan2(s.H-s.h,s.W-s.b);g.add(m)}
+ const X=s.W/2/M,Y=s.H/M,Z=r.D/2/M,o=.09,ln=(...p)=>g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(p.map(v=>new THREE.Vector3(...v))),T.line));
+ ln([-X,.004,Z+o],[X,.004,Z+o]);ln([-X,.004,Z+.02],[-X,.004,Z+o+.03]);ln([X,.004,Z+.02],[X,.004,Z+o+.03]);
+ ln([-X-o,0,Z],[-X-o,Y,Z]);ln([-X-o-.03,Y,Z],[-X-.01,Y,Z]);ln([-X-o-.03,0,Z],[-X-.01,0,Z]);
+ ln([X+o,.004,-Z],[X+o,.004,Z]);ln([X+.02,.004,Z],[X+o+.03,.004,Z]);ln([X+.02,.004,-Z],[X+o+.03,.004,-Z]);
+ T.dim=[['dW',0,0,Z+o,s.W],['dH',-X-o,Y/2,Z,s.H],['dD',X+o,0,0,r.D]];
+ const R0=Math.hypot(X,Y,Z)+.3,q=T.sun.shadow.camera;T.sun.position.set(-R0*.9,Y+R0*1.3,R0*1.3);T.sun.target.position.set(0,Y/2,0);q.left=q.bottom=-R0*1.2;q.right=q.top=R0*1.2;q.near=.01;q.far=R0*5;q.updateProjectionMatrix();look()}
+function look(){if(!T)return;const c=$('gl'),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;T.rn.setSize(w,h,false);const cam=T.cam;cam.aspect=w/h;cam.updateProjectionMatrix();
+ const X=S.W/2000+.12,Y=S.H/1000,Z=R.D/2000+.12,small=h<480;
+ // Platz für Titel oben und Knöpfe unten freihalten
+ const top=1-(small?150:210)/h,bot=-1+(small?150:180)/h,mid=(top+bot)/2,half=(top-bot)/2,sx=1-(small?70:90)/w;
+ const dir=new THREE.Vector3(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)),t=new THREE.Vector3(0,Y/2,0),pts=[];
+ for(const x of[-X,X])for(const y of[0,Y])for(const z of[-Z,Z])pts.push(new THREE.Vector3(x,y,z));
+ let d=.5;for(;d<60;d*=1.02){cam.position.copy(dir).multiplyScalar(d).add(t);cam.lookAt(t);cam.updateMatrixWorld();if(pts.every(p=>{const v=p.clone().project(cam);return v.z<1&&v.z>-1&&Math.abs(v.x)<sx&&Math.abs(v.y)<half}))break}
+ cam.position.copy(dir).multiplyScalar(d/zoom).add(t);cam.lookAt(t);cam.setViewOffset(w,h,0,mid*h/2,w,h);cam.updateMatrixWorld();
+ T.fl.visible=el>.02;T.rn.render(T.sc,cam);
+ const side=Math.abs(Math.sin(az))>.97,front=Math.abs(Math.sin(az))<.03;
+ for(const[id,x,y,z,v]of T.dim){const e=$(id),p=new THREE.Vector3(x,y,z).project(cam);e.textContent=cm(v)+' cm';e.hidden=(id=='dW'&&side)||(id=='dD'&&front);
+  const px=clamp((p.x+1)/2*w,38,w-38),py=(1-p.y)/2*h;e.style.transform=`translate(${px}px,${py}px) translate(-50%,-50%)`}cam.clearViewOffset();
+ for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed',b.dataset.v==view)}
+let view='p',drag=null;const V={p:[-.55,.28],f:[0,.0],s:[Math.PI/2,.0]};
+$('views').onclick=e=>{const v=e.target.dataset.v;if(v){view=v;[az,el]=V[v];zoom=1;look()}};
+$('showBox').onclick=e=>{showBoxes=!showBoxes;e.target.setAttribute('aria-pressed',showBoxes);draw()};
+const cv=$('gl');cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!drag)return;az-=(e.clientX-drag[0])*.008;el=clamp(el+(e.clientY-drag[1])*.006,0,1.4);drag=[e.clientX,e.clientY];view='';look()};
+cv.onpointerup=cv.onpointercancel=()=>drag=null;
+function start(d){let o=d&&d.S;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
+ R=calc(o||DEF);S=R.s;
+ try{init3d()}catch(e){T=null;$('sum').insertAdjacentHTML('afterend','<p>Die 3D-Ansicht braucht WebGL und ist hier nicht verfügbar. Alle Listen funktionieren trotzdem.</p>')}
+ render();const ro=new ResizeObserver(()=>look());ro.observe($('stage'))}
+window.claude?.hot?.snapshot?.(()=>({S}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+window.__calc=calc;
+}</script></body></html>
