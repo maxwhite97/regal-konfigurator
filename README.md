@@ -9,7 +9,7 @@ Konfigurator für selbst gebaute Regale aus Konstruktionsholz, passend für IKEA
 - Boxgröße, Anzahl, Regalbreite, Regalhöhe und Kantholz frei wählbar
 - OSB-Tafelgröße und Preis einstellbar, mit gezeichnetem Zuschnittplan und Anzahl der Tafeln
 - OSB-Platten unter den Boxen mit wählbarer Stärke, auch ohne Platten, auf Wunsch mit Deckplatte ganz oben, auf der weitere Boxen stehen können
-- drehbares 3D-Modell mit Maßen
+- drehbares 3D-Modell mit Zoom (Mausrad oder zwei Finger) und ausblendbaren Maßen
 - Wand mit eigener Breite und Höhe, an der sich das Regal verschieben lässt
 - Zuschnittliste, Sägeplan, Kleinteile und Holzkosten
 - Überschlag der Tragfähigkeit und Bauanleitung
